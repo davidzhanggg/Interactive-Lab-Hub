@@ -163,7 +163,7 @@ We initially experimented with a fixed detection threshold, but realized that am
 This approach simplified the detection pipeline and reduced the need for computationally expensive image processing. We verified the calibrated detection logic through software tests, although comprehensive comparisons of real-world scoring accuracy were not performed.
 
 
-#### 4.6 Gameplay and Scoreboard Iterations
+### 4.6 Gameplay and Scoreboard Iterations
 
 Our initial scoring implementation simply detected baskets and printed the running score to the terminal. While this worked for testing the sensors, it did not provide the interactive experience we wanted for a competitive arcade game.
 
@@ -172,7 +172,7 @@ We therefore developed a web-based scoreboard that introduced timed rounds, live
 These additions transformed the prototype from a moving basketball mechanism into a more complete two-player game.
 
 
-#### 4.7 Audio Feedback Iterations
+### 4.7 Audio Feedback Iterations
 
 To make the game more engaging, we added sound effects for the countdown, successful baskets, and the end of each round.
 
@@ -421,9 +421,9 @@ Further testing could involve recording successful shots, missed shots, false de
 
 
 
-## 12. User Testing
+## 11. User Testing
 
-### 12.1 Testing Objectives
+### 11.1 Testing Objectives
 
 The purpose of user testing was to evaluate whether our basketball arcade was intuitive, engaging, appropriately challenging, and reliable during actual gameplay.
 
@@ -435,63 +435,59 @@ We focused on understanding:
 - Whether participants could easily understand the timer, scoreboard, and feedback.
 - What difficulties participants experienced and what improvements they would suggest.
 
-### 12.2 Testing Methodology
+### 11.2 Testing Methodology
 
 We conducted user testing with five participants (P01–P05) to gather feedback on the arcade's gameplay experience and usability.
 
-Each participant was introduced to the arcade and given the opportunity to play. During gameplay, we observed how they interacted with the moving hoop, scoring system, and interface, paying attention to any difficulties or unexpected behavior. After playing, participants answered seven postgame interview questions covering ease of use, gameplay difficulty, enjoyment, scoring accuracy, frustrations, potential improvements, and replayability.
+Each participant was introduced to the arcade and given the opportunity to play. During gameplay, we observed how they interacted with the moving hoop, scoring system, and interface, paying attention to any difficulties or unexpected behavior. After playing, participants answered seven postgame interview questions covering ease of use, gameplay difficulty, enjoyment, scoring accuracy, frustrations, potential improvements, and replayability. We used anonymous participant identifiers to organize and report their feedback.
 
-We used anonymous participant identifiers to organize and report their feedback.
+### 11.3 Participant Results
 
-### 12.3 Participant Results
-
-Participants responded positively to the arcade, particularly the moving hoop mechanism and competitive gameplay. 
-
-Four out of five participants preferred the moving hoop, finding it more engaging and challenging than a traditional stationary hoop. One participant preferred the stationary hoop because it was easier to score consistently. All five participants found the gameplay relatively intuitive and expressed interest in playing again, either to improve their previous scores or compete against friends.
+Participants responded positively to the arcade, particularly the moving hoop mechanism and competitive gameplay. Four out of five participants preferred the moving hoop, finding it more engaging and challenging than a traditional stationary hoop. One participant preferred the stationary hoop because it was easier to score consistently. All five participants found the gameplay relatively intuitive and expressed interest in playing again, either to improve their previous scores or compete against friends.
 
 However, participants also identified several areas for improvement, particularly ball retrieval, adjustable difficulty, and occasional missed basket detections
 
 
-### 12.4 Postgame Interview Feedback
+### 11.4 Postgame Interview Feedback
 
-1. How easy was it to understand how the game worked?
+**1. How easy was it to understand how the game worked?**
 
 All five participants found the game relatively intuitive. The browser interface, countdown timer, and displayed score made the objective clear.
 
-2. How challenging was it to shoot at the moving hoop?
+**2. How challenging was it to shoot at the moving hoop?**
 
 Participants found the moving hoop noticeably more challenging because they needed to anticipate its position before shooting.
 
-3. Did the movement make the game more enjoyable?
+**3. Did the movement make the game more enjoyable?**
 
 Four participants preferred the moving hoop because it introduced an additional challenge. One preferred the stationary hoop because it was easier to score consistently.
 
-4. Did the displayed score accurately reflect your successful shots?
+**4. Did the displayed score accurately reflect your successful shots?**
 
 Most participants felt that the scoring system accurately tracked their baskets, although two participants noticed an occasional missed detection.
 
-5. Was anything confusing or frustrating during gameplay?
+**5. Was anything confusing or frustrating during gameplay?**
 
 Some participants struggled to retrieve the basketballs quickly. Others found it difficult to adjust their shooting timing when the hoop changed direction.
 
-6. What would you change to improve the game?
+**6. What would you change to improve the game?**
 
 Participants suggested adjustable difficulty levels, sound effects when scoring, improved ball retrieval, and a leaderboard. As well as bonus points for succesful baskets in the last seconds.
 
-7. Would you want to play the game again? Why or why not?
+**7. Would you want to play the game again? Why or why not?**
 
 All five participants expressed interest in playing again, primarily because they wanted to improve their previous scores or compete against friends.
 
 
-### 12.5 Findings and User-Driven Improvements
+### 11.5 Findings and User-Driven Improvements
 
-- Participant P01: “The moving hoop made the game much more interesting than a regular basketball arcade game. I wanted to keep playing to beat my previous score.”
-- Participant P02: “The controls were straightforward, but I think having different movement speeds would make the game more approachable for beginners.”
-- Participant P03: “The automatic scoring was impressive, although I noticed that one of my baskets did not register. Adding a sound whenever a basket is detected would be helpful.”
-- Participant P04: “The moving hoop was challenging at first. After a few attempts, I started understanding how to time my shots better.”
-- Participant P05: “It would be fun to have a leaderboard so that I could compete against other people. I also wish the basketballs were easier to retrieve during the round.”
+- **Participant P01**: “The moving hoop made the game much more interesting than a regular basketball arcade game. I wanted to keep playing to beat my previous score.”
+- **Participant P02**: “The controls were straightforward, but I think having different movement speeds would make the game more approachable for beginners.”
+- **Participant P03**: “The automatic scoring was impressive, although I noticed that one of my baskets did not register. Adding a sound whenever a basket is detected would be helpful.”
+- **Participant P04**: “The moving hoop was challenging at first. After a few attempts, I started understanding how to time my shots better.”
+- **Participant P05**: “It would be fun to have a leaderboard so that I could compete against other people. I also wish the basketballs were easier to retrieve during the round.”
 
-### 12.6 Key Findings and Proposed Improvements
+### 11.6 Key Findings and Proposed Improvements
 
 Overall, user testing showed that the moving hoop was a key feature in making the arcade more engaging and encouraging players to improve their performance. However, several opportunities for improvement were identified:
 
@@ -503,13 +499,13 @@ Overall, user testing showed that the moving hoop was a key feature in making th
 - Replayability: Provide additional gameplay modes and customizable round durations (future improvement).
 
 
-### 12.7 User Testing Video
+### 11.7 User Testing Video
 
 https://drive.google.com/file/d/19JK6R4gcbY46r-IaZLZ7qA-PFc_S7LjN/view?usp=sharing
 
 
 
-## 13. Replication Guide and Project Files
+## 12. Replication Guide and Project Files
 
 ### Hardware Assembly
 
@@ -540,7 +536,7 @@ Open `http://<pi-ip>:8000` on a laptop on the same network. The laptop plays the
 - [Proximity detector](proxsensor.py) · [Servo control](arcade_motor.py) · [OLED driver](arcade_oled.py) · [Camera prototype](camera_score_new.py)
 - [§4 Design sketches and iterations](#4-design-process-and-iterations) · [§1 Gameplay demo](#1-project-overview) · [§12.3 Participant results](#123-participant-results)
 
-## 15. Reflection
+## 13. Reflection
 
 ### Lessons Learned So Far
 
@@ -554,9 +550,7 @@ Finally, integrating hardware and software introduced unexpected challenges. For
 
 ### What We Would Do Differently
 
-If we were to start the project again, we would build and test a functional mechanical prototype earlier, including the full weight of the hoop and backboard. This would have helped us identify the stability and alignment problems sooner, before spending time refining designs that were eventually replaced.
-
-We would also evaluate different scoring approaches earlier rather than investing so much time in computer vision. Testing a basic camera solution alongside a proximity sensor from the beginning would have helped us compare their feasibility and reliability.
+If we were to start the project again, we would build and test a functional mechanical prototype earlier, including the full weight of the hoop and backboard. This would have helped us identify the stability and alignment problems sooner, before spending time refining designs that were eventually replaced. We would also evaluate different scoring approaches earlier rather than investing so much time in computer vision. Testing a basic camera solution alongside a proximity sensor from the beginning would have helped us compare their feasibility and reliability. 
 
 Another improvement would be to integrate the hardware and software progressively throughout development, rather than focusing heavily on individual components before testing them together. We would also document more quantitative results, such as scoring accuracy, repeated motor movement cycles, and detection failures, to better evaluate our design decisions.
 
@@ -566,11 +560,11 @@ Potential extensions include adjustable hoop speeds, multiple difficulty levels,
 
 The highest priorities from the technical checks are measuring loaded travel, validating shot accuracy at several hoop positions, and running a complete physical round with outside participants. Those results can guide decisions about hoop speed controls, difficulty levels, and measuring how consistently the hoop moves during a round.
 
-## 16. Team Contributions
+## 14. Team Contributions
 
 Alex Yen worked on the arcade enclosure design and lasercut, while David was in charge of the 3D prints and designs on TinkerCAD. We both collaborated together to decide about final components dimensions and overall project structure. We also worked together on calibrating the proximity sensor, developing the web app and coding the servo motor moving mechanism.
 
-## 17. References and Acknowledgments
+## 15. References and Acknowledgments
 
 - [Developing and Designing Interactive Devices](https://github.com/FAR-Lab/Developing-and-Designing-Interactive-Devices) and the [final project brief](../FinalProject.md).
 - [SparkFun proximity sensor breakout](https://www.sparkfun.com/products/15177) and [Pi Servo pHAT hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide).
@@ -578,4 +572,4 @@ Alex Yen worked on the arcade enclosure design and lasercut, while David was in 
 - [OpenCV HSV thresholding tutorial](https://docs.opencv.org/4.x/da/d97/tutorial_threshold_inRange.html), [Picamera2](https://github.com/raspberrypi/picamera2), and [Eclipse Paho MQTT for Python](https://eclipse.dev/paho/index.php?page=clients/python/index.php).
 - [Autodesk Fusion sketch export documentation](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FHow-to-Save-Sketch-as-DXF-in-Fusion-360.html) and [Fusion mesh export documentation](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FHow-to-export-an-STL-file-from-Fusion-360.html).
 
-AI assistance was used to implement and verify the browser scoreboard and to draft this README headers from project records. The concept section references the archived sketches and CAD studies.s
+AI assistance was used to implement and verify the browser scoreboard and to draft this README headers from project records. The concept section references the archived sketches and CAD studies.
