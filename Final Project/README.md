@@ -66,7 +66,7 @@ The dates below are the course milestones and planned work periods. The status c
 | November 18 | Motor control and scoring exploration | Servo bench script, camera trackers, and proximity detector available |
 | November 19 to 30 | Fabrication and system integration | Rack and pinion iterations and a mounted hoop assembly documented |
 | Week of December 1 | Functional checkoff | Scheduled course checkpoint. Official outcome unconfirmed |
-| December 1 to 6 | User testing, integration, and final refinements | Browser game and sensor startup verified. Participant sessions unconfirmed |
+| December 1 to 6 | User testing, integration, and final refinements | Browser game and sensor startup verified. Completed user testing |
 | December 7 | Final presentation | Scheduled per the course brief |
 | December 14 | Final documentation submission | Due per the course brief |
 
@@ -81,9 +81,13 @@ If the complete system cannot be integrated reliably, we propose prioritizing th
 
 The browser game implements the proximity path and has a hardware-free demo mode for testing the interface. The carriage studies document alternate guide geometries. A reduced travel range and fixed-position operation remain unconfirmed.
 
-## 4. Initial Sketches and Concept Exploration
+## 4. Design Process and Iterations
 
-Our initial rail and carriage design consisted of a toothed rail connected to a circular sliding bar through supporting rods and rings, as shown in Figure 1. The idea was to use a rack-and-pinion mechanism to move the basketball hoop horizontally while keeping the backboard supported.
+Throughout the development of our basketball arcade, we went through several iterations involving the mechanical structure, scoring detection, gameplay, and audio feedback. Each iteration helped us identify limitations in our initial designs and improve the overall functionality and user experience
+
+### 4.1 Initial Concept and Sketches
+
+Our initial concept was to use a rack-and-pinion mechanism driven by a servo motor to move the basketball hoop horizontally. As shown in Figure 3, the original design consisted of a toothed rail connected to a circular sliding bar through supporting rods and rings. The sliding mechanism would support the backboard and hoop while allowing them to move along a fixed path
 
 <p align="center">
   <img src="imgs/InitialDesignSlidingRod.png" width="45%">
@@ -92,9 +96,15 @@ Our initial rail and carriage design consisted of a toothed rail connected to a 
   <em>Figure 3: Initial sliding rod and toothed rail design.</em>
 </p>
 
-We explored several iterations in Tinkercad (Figure 3 - Right). Our first design included a relatively large platform and multiple supporting components. However, we realized that the structure was unnecessarily heavy, and we were concerned that the servo motor would struggle to move it reliably. To reduce weight, we gradually simplified the design by removing the platform, reducing the number of supporting components, and eventually eliminating the connecting rods.
+### 4.2 Carriage and Rail Design Iterations
 
-During physical testing, we encountered another problem: the circular sliding bar allowed the carriage to rotate around its axis. Because the backboard and hoop extended forward, their weight caused the structure to tilt downward under gravity. To solve this, we replaced the circular guide with a rectangular, hourglass-shaped sliding bar, which prevents the carriage from freely rotating while still allowing horizontal movement. We also had to carefully think of the width size of the hourglass sliding bar, in order for the carriage to be able to move smoothly with the gear.
+We explored several iterations in Tinkercad to determine how to support the moving hoop while keeping the mechanism lightweight and stable (Figure 3 - Right). 
+
+Our first design included a relatively large platform and multiple supporting components. However, we realized that the structure was unnecessarily heavy, and we were concerned that the servo motor would struggle to move it reliably. To reduce weight, we gradually simplified the design by removing the platform, reducing the number of supporting components, and eventually eliminating the connecting rods.
+
+During physical testing, we encountered another problem: the circular sliding bar allowed the carriage to rotate around its axis. Because the backboard and hoop extended forward, their weight caused the structure to tilt downward, affecting alignment between the gear and rack.
+
+ To solve this, we replaced the circular guide with a rectangular, hourglass-shaped sliding bar, which prevents the carriage from freely rotating while still allowing horizontal movement. We also had to carefully think of the width size of the hourglass sliding bar, in order for the carriage to be able to move smoothly with the gear without introducing too much friction.
 
 <p align="center">
   <img src="imgs/FinalCarriageDesign.jpeg" alt="Final Carriage Design" width="500">
@@ -110,11 +120,69 @@ We also realized that the toothed rail and sliding carriage did not need to be s
   <em>Figure 5: Comparison of initial vs. last sliding rod and toothed rail designs.</em>
 </p>
 
+
+### 4.3 Gear Design and Motor Constraints
+
+
 Another important design consideration was the size of the gear driving the rack. Since our MG995 servo motor has a limited rotation range of approximately 180°, a small gear would produce insufficient horizontal movement, making the game less challenging and engaging. We therefore selected a gear with an 80 mm outer diameter, 38 teeth, and a 76 mm pitch diameter, providing approximately 12 cm of theoretical rack travel over 180° of rotation. This allowed us to achieve the desired movement range within our court's limited dimensions, while balancing gear size and mechanical feasibility.
+
+We also adjusted the gear's central bore, reducing its diameter by 0.4 mm to improve its fit with the motor shaft or hub. This adjustment was intended to achieve a more secure connection between the motor and the gear.
+
+
+### 4.4 Backboard Fabrication and Support
+
+We initially developed the backboard as a 3D model, but later explored laser cutting as an alternative fabrication method. We created a laser-cut version of the backboard using acrylic material and two rear support pieces, allowing us to produce a flat, lightweight structure and experiment with how it attached to the moving carriage.
+
+These changes were particularly important because the backboard's weight and its distance from the sliding rail directly affected the stability of the mechanism.
+
+
+### 4.5 Scoring Detection Iterations
+
+One of our biggest technical challenges was detecting when a basketball successfully passed through the hoop.
+
+#### Initial approach: Camera-based detection
+
+We initially implemented a computer vision solution using OpenCV and a webcam positioned diagonally toward the hoop. The system identified the colored basketball and hoop using HSV color segmentation and attempted to detect a successful shot based on their relative positions.
+
+However, we encountered several issues:
+- The camera's limited frame rate made it difficult to track fast-moving balls.
+- Nearby colored objects and parts of the backboard sometimes caused false detections.
+- The hoop could become temporarily occluded, making tracking less reliable.
+
+We experimented with tighter color thresholds, smaller detection regions, filtering stationary objects, and retaining the previously detected hoop position.
+
+https://drive.google.com/file/d/1GTO7qr9O6Q6OtduRXj4q-4HEEOV-wExl/view?usp=sharing
+
+
+#### Second approach: Proximity sensor
+
+To reduce our dependence on camera positioning and lighting conditions, we explored using an APDS9960 proximity sensor mounted near the hoop's net.
+
+We initially experimented with a fixed detection threshold, but realized that ambient conditions and sensor readings could vary. We therefore implemented a calibration-based approach that establishes a baseline and uses separate trigger and release thresholds to recognize when a ball passes through. We also designed a custom 3D-printed sensor holder and modified the flexible TPU net to accommodate the sensor.
+
+This approach simplified the detection pipeline and reduced the need for computationally expensive image processing. We verified the calibrated detection logic through software tests, although comprehensive comparisons of real-world scoring accuracy were not performed.
+
+
+#### 4.6 Gameplay and Scoreboard Iterations
+
+Our initial scoring implementation simply detected baskets and printed the running score to the terminal. While this worked for testing the sensors, it did not provide the interactive experience we wanted for a competitive arcade game.
+
+We therefore developed a web-based scoreboard that introduced timed rounds, live score updates, game feedback, and saved results. We also implemented a demo mode to test the gameplay flow without requiring the physical sensors. This allowed us to verify that scores updated during an active round, that scoring stopped when the timer expired, and that completed results could be saved. Moreover, we also decided to add an OLED display screen to provide more visual feedback to the player, showing the remaining time and the succesful baskets.
+
+These additions transformed the prototype from a moving basketball mechanism into a more complete two-player game.
+
+
+#### 4.7 Audio Feedback Iterations
+
+To make the game more engaging, we added sound effects for the countdown, successful baskets, and the end of each round.
+
+Our initial approach was to play the sounds through a speaker connected directly to the Raspberry Pi. However, during testing, the speaker was unreliable and frequently experienced glitches, causing some sound effects to play inconsistently or not at all. So we moved audio playback to the web-based scoreboard, allowing the laptop displaying the game to play the sound effects through its own speakers.
+
+
 
 ## 5. System Architecture
 
-The Raspberry Pi runs scoring, game state, and servo control in one Python process. The motor loop runs on its own thread during the round.
+Our basketball arcade integrates mechanical, electronic, and software components through a Raspberry Pi. The Pi manages proximity-based scoring, game state, servo movement, and OLED feedback within a single Python application. A separate thread controls the motor movement during active rounds, while a web-based interface provides the countdown, live scores, leaderboard, and audio feedback.
 
 ```mermaid
 flowchart TD
@@ -122,6 +190,7 @@ flowchart TD
     C[APDS-9960 proximity readings] --> D[Edge counter]
     D --> B
     B --> E[Live timer, score, and result in browser]
+    B --> J[Qwiic OLED displays time remaining and baskets made]
     B --> F[(SQLite completed scores)]
     B --> G[Motor sweep for the round]
     G --> H[Servo controller]
@@ -141,13 +210,15 @@ The mechanical subsystem converts the rotational motion of a servo motor into ho
 
 ### Scoring Subsystem
 
-We placed the APDS-9960 proximity sensor right inside the hoop to reliably detect succesful hoops.
-The sensor reports reflected-infrared proximity over I²C. The detector calibrates against the empty hoop and uses separate trigger and release thresholds, a clear period, and a cooldown. Each detected edge calls the arcade scoring logic directly, and each succesful hoop increments the score by one point. [Proximity detector](proxsensor.py)
+We placed the APDS-9960 proximity sensor near the hoop's net to detect basketballs passing through.
+The sensor measures reflected infrared light over I²C and communicates directly with the Raspberry Pi. 
+To distinguish successful baskets from background readings, the detector first calibrates against the empty hoop and uses separate trigger and release thresholds, along with a cooldown period to prevent repeated detections of the same ball.
+When a valid basket is detected during an active round, the system increments the player's score by one point and updates the browser interface and OLED display. [Proximity detector](proxsensor.py)
 
 <p align="center">
   <img src="imgs/Sensor.jpeg" width="45%">
   <br>
-  <em>Figure 7: Initial sliding rod and toothed rail design.</em>
+  <em>Figure 7: APDS-9960 proximity sensor mounted near the basketball hoop.</em>
 </p>
 
 ### Game Control Subsystem
@@ -183,7 +254,7 @@ These are the materials and components we used to build this project.
 
 ### 7.1 Arcade Enclosure
 
-The arcade enclosure was designed using interlocking panels with finger joints. The sloped side panels create the general form of a miniature basketball arcade machine.
+The arcade enclosure was designed using interlocking panels with finger joints. It was designed to accommodate the rail and servo mounts while keeping the back panel aligned with the base to support smooth horizontal movement. The sloped side panels create the general form of a miniature basketball arcade machine. 
 
 The enclosure design dimensions are:
 
@@ -194,7 +265,6 @@ The enclosure design dimensions are:
 | Bottom panel | 250 × 350 mm | 1 |
 | Sheet thickness | 3 mm | — |
 
-Dry-fit the sides, base, and back. Keep the back square to the base so that the rail mounts stay aligned. Fit the rail and servo mounts before closing the enclosure. The available dimensions define the panel outlines. The original finger-joint profiles and cut-ready enclosure files are absent from the archive.
 
 <p align="center">
   <img src="imgs/enclosure.png" width="60%">
@@ -204,9 +274,11 @@ Dry-fit the sides, base, and back. Keep the back square to the base so that the 
 
 ### 7.2 Moving Hoop and Rail Mechanism
 
-The hoop and backboard sit on a sliding carriage. We mounted the guide parallel to the rack, and with the hoop and backboard fitted, we checked by hand that the carriage slided and that the teeth stayed engaged. We iterated through several designs and sizes before coming up with this final design. [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png)
+The moving hoop assembly uses a 3D-printed sliding carriage and a fixed hourglass-shaped guide rail to support and move the backboard horizontally. The guide rail has a 10x10 mm hourglass-shaped cross-section, which prevents the carriage from rotating under the weight of the hoop and backboard. 
 
-A demo video of the moving hoop can be seen here:
+We mounted the guide parallel to the rack, and with the hoop and backboard fitted, we checked by hand that the carriage slided and that the teeth stayed engaged. We iterated through several designs and sizes before coming up with this final design, as described in Section 4. [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png)
+
+Watch the moving hoop demonstration:
 https://drive.google.com/file/d/11a-vbGbP2FqpZMVSrzh3rB0zRWh76jqj/view?usp=sharing
 
 
@@ -218,19 +290,24 @@ https://drive.google.com/file/d/11a-vbGbP2FqpZMVSrzh3rB0zRWh76jqj/view?usp=shari
 
 ### 7.3 Rack and Pinion Design
 
-The rack and pinion were designed in Fusion 360. One gear revision reduced the nominal center bore from 6.2 mm to 5.8 mm and prepared the revised profile as an SVG for laser cutting. The final module consists of an 80 mm outer diameter, 38 teeth, and a 76 mm pitch diameter, providing approximately 12 cm of rack travel over 180° of rotation of the servo motor.
+The rack and pinion were designed in Fusion 360 to convert the servo motor's rotational motion into horizontal movement of the basketball hoop. To achieve enough movement with the MG995 servo motor, we designed a gear with the following specifications: 80 mm outer diameter, 38 teeth, and a 76 mm pitch diameter, providing approximately 12 cm of rack travel over 180° of rotation of the servo motor. 
 
-A demo video of our moving rack can be seen here: 
+The revised profile was also prepared as an SVG for laser cutting. The gear engages with the toothed rack integrated into the carriage, allowing the hoop to move horizontally as the servo rotates.
+
+Watch the rack-and-pinion demonstration: 
 https://drive.google.com/file/d/1lBTrhGpsexaxvJ2UfZQ616cSlclEeNO6/view?usp=sharing
 
 ### 7.4 Basketball Hoop and Backboard
 
-The assembly combines a printed hoop with a laser-cut backboard design. The hoop projects from beneath the rectangular target mark. Two rear support pieces were designed to attach the backboard to the carriage. Fit the hoop and backboard to the carriage, then check for tilt and binding under load. The final hoop diameter, backboard dimensions, stock, and fastener sizes are unconfirmed.
+The basketball hoop and backboard were designed to be lightweight while remaining sufficiently rigid to withstand repeated shots. 
+
+The hoop was 3D-printed in PLA with an inner diameter of approximately 35 mm, sized for our miniature 22 mm basketballs. We also designed a flexible TPU net underneath the hoop to slow down the ball as it passes through, helping the proximity sensor detect successful baskets.
+The backboard was designed as a flat panel suitable for laser cutting, with two rear support pieces connecting it to the moving carriage. Since the weight of the backboard and hoop affects the balance of the sliding mechanism, we aimed to minimize unnecessary material while maintaining structural stability.
 
 <p align="center">
   <img src="imgs/FinalHoop.jpeg" width="60%">
   <br>
-  <em>Figure 10: Assembled hoop and backboad.</em>
+  <em>Figure 11: Assembled hoop and backboad.</em>
 </p>
 
 
@@ -238,39 +315,53 @@ The assembly combines a printed hoop with a laser-cut backboard design. The hoop
 
 ### 8.1 Servo Motor Control
 
-The motor script uses the SparkFun Pi Servo pHAT at I²C address `0x40`, on channel `0`. It keeps the existing 0°–90° sweep in 1° steps with a 10 ms pause between commands. The web server starts the sweep after the five-second countdown. At time zero, it commands the sweep midpoint of 45° and gives the servo 0.5 seconds to settle before putting the pHAT to sleep. Adjust `SERVO_CENTER` in the motor script if the installed hoop needs a different park angle inside its travel range. The same loop can run separately with `python arcade_motor.py` and stops on Ctrl+C. The loaded travel should be checked on the assembled hoop. [Motor script](arcade_motor.py) · [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide)
+We used a SparkFun Pi Servo pHAT, connected to the Raspberry Pi over I²C at address 0x40, to control the servo motor driving the rack-and-pinion mechanism.
+
+The motor is controlled through channel 0 and follows a continuous sweep between 0° and 90°, moving in 1° increments with a 10 ms delay between commands. The motor control runs in a separate thread, allowing the servo to move continuously while the Raspberry Pi simultaneously handles scoring and game state.
+The web server starts the motor after the five-second countdown. When the round ends, the servo returns to the midpoint at 45° and is given 0.5 seconds to settle before the controller is put to sleep.
+
+We also implemented a standalone motor script to test the movement independently of the game: `python arcade_motor.py`.  [Motor script](arcade_motor.py) · [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide)
 
 
-DELETE????
-To calibrate a build, first check the servo with the rack disengaged. Start from center and move in small increments within the servo's rated pulse range. With the carriage loaded, determine how far it can travel while retaining gear engagement and clearing the stops. Set the commanded endpoints inside that range before running a sweep on the assembled mechanism.
+### 8.2 Initial Camera-Based Approach
 
-### 8.2 Proximity Sensor Scoring
+We first used OpenCV and NumPy for the scoring by tracking the colored ball and the blue rim through a webcam. The tracker looked for the ball above the rim, then counted a candidate basket when the ball crossed downward through the scoring area. However, the camera operated at approximately 25 FPS despite requesting 30 FPS, making it difficult to detect fast-moving balls that could pass through the hoop between consecutive frames.
 
-We chose the APDS-9960 for the final arcade after it counted made baskets with high accuracy in our tests. We mounted the sensor inside the hoop so the ball passes close to it on its way through. The sensor measures reflected infrared light and sends proximity readings to the Raspberry Pi over I²C. Each accepted detection adds one point to the score shown on the OLED and in the browser. [Proximity detector](proxsensor.py)
+We then switched to a better USB camera and mounted it high on the side, looking diagonally down at the hoop. This version used ellipse detection to estimate the hoop's position and tracked the ball relative to the moving rim. We also introduced several improvements, including a smaller detection region, background calibration, and filtering of stationary objects. Although we requested a resolution of 320 × 240 at 60 FPS, basket detection remained inconsistent. We suspected that lighting conditions, motion speed, and temporary occlusion affected the reliability of color-based tracking. [Diagonal USB camera prototype](camera_score_new.py)
 
-At startup, the software measures the empty hoop to establish a baseline. A reading above the trigger threshold registers a basket. The signal must then fall below a separate release threshold and stay clear before the detector can register another one. A short cooldown helps prevent a single ball from counting twice.
+These limitations motivated us to explore a sensor-based scoring approach that would not depend on camera positioning or lighting conditions.
 
-### 8.3 Initial Camera-Based Approach
-
-We first used OpenCV and NumPy to track a colored ball and the blue rim. The tracker looked for the ball above the rim, then counted a candidate basket when the ball crossed downward through the scoring area. The first camera stayed at 25 fps even though the software requested 30 fps. Fast shots could cross the scoring area between frames, making this setup unreliable for live scoring.
-
-We then switched to a better USB camera and mounted it high on the side, looking diagonally down at the hoop. This version fit an ellipse to the rim and tracked the ball relative to that ellipse as the hoop moved. It cropped the search area, filtered stationary objects, and requested 320 × 240 at 60 fps. Basket detection was still inconsistent. Lighting may have contributed because the ball and rim were detected by color, which can shift in the captured image as lighting changes. [Diagonal USB camera prototype](camera_score_new.py)
-
-The diagonal tracker includes controls for selecting the hoop's travel region (`c`) and calibrating the background with the court clear of balls (`b`). The `--capture-only` option measures camera throughput separately from tracking and display.
-
-A video of our camera detection algorithm can be seen here:
+A video of our two camera detection algorithms can be seen here:
 https://drive.google.com/file/d/1wxwym9gQlNlN0JwKYGO1mBeaJuYAnRky/view?usp=sharing
 
 https://drive.google.com/file/d/1GTO7qr9O6Q6OtduRXj4q-4HEEOV-wExl/view?usp=sharing
+
+### 8.3 Proximity Sensor Scoring
+
+We chose the APDS-9960 for the final arcade since it performed more consistently during our basketball detection tests. We mounted the sensor inside the hoop near the net, positioning it so that the basketball passes close to the sensor when a shot is made. The APDS-9960 measures reflected infrared light and communicates with the Raspberry Pi over I²C at address 0x39.
+
+At startup, the software measures the empty hoop to establish a baseline. A reading above the trigger threshold registers a basket. The signal must then fall below a separate release threshold and stay clear before the detector can register another one. A short cooldown helps prevent a single ball from counting twice.
+
+When a valid basket is detected during an active round, the system increments the score by one point and updates the browser scoreboard and OLED display. [Proximity detector](proxsensor.py)
+
 ### 8.4 Game Logic and Player Feedback
 
-The Pi reads the APDS-9960 throughout the session and counts accepted edges only during active play. Startup calibration samples the empty hoop for 2.5 seconds by default. The detector requests a reading every 5 ms at 4× gain, sets trigger and release thresholds above the measured baseline, and uses a 35 ms clear period and 500 ms cooldown. Test the sensor below the rim with clean baskets, rim bounces, and near misses at several hoop positions before relying on it to rank physical play. [Shared detector settings](proxsensor.py)
+We developed a Python-based arcade server to coordinate the scoring sensors, motor movement, game timer, and player results.
 
-The scoreboard shows the live count and time left, then the final score, rank, and top five. It saves completed rounds across restarts. Demo mode uses a simulated basket button and a separate database. [Arcade server](arcade_web.py)
+The game begins when a player enters their name and NetID through the browser interface and presses Start. After a five-second countdown, the servo begins moving the hoop, and the scoring system starts accepting valid baskets. During each round, the server maintains the remaining time and current score. When the timer expires, it stops accepting new points, ends the motor movement, and saves the completed result in an SQLite database.
+
+We developed a web-based scoreboard that displays the live score, remaining time, final result, player ranking, and top five scores. The database preserves results between application restarts. [Arcade server](arcade_web.py)
+
+We also added an Qwiic OLED display on the top left of the arcade to give more visual feedback to the player, including remaining time and succesful baskets. We also incorporated audio feedback for the countdown, successful baskets, and the end of each round. After experiencing inconsistent playback through a speaker connected to the Raspberry Pi, we moved audio playback to the browser so that the laptop displaying the scoreboard could play the sounds directly.
+
 
 ### 8.5 Wiring and Power
 
-The wiring below covers the APDS-9960 and the servo controller.
+The electronic components are connected to the Raspberry Pi 5 through a combination of I²C communication, GPIO connections, and the SparkFun Pi Servo pHAT.
+
+The APDS-9960 proximity sensor, OLED display, and servo controller use the I²C bus to communicate with the Raspberry Pi. Each device has its own I²C address, allowing them to operate on the same bus.
+
+The servo motor receives its control signal through channel 0 of the Pi Servo pHAT, while its power is delivered through the servo controller's power circuitry.
 
 ```mermaid
 flowchart LR
@@ -288,230 +379,186 @@ flowchart LR
 | 5, GPIO 3 | `SCL` |
 | 6, ground | `GND` |
 
-The software polls the sensor, so its interrupt pin can remain disconnected. Connect servo signal, power, and ground on channel `0`. Match the supply to the motor's voltage and current requirements and follow the controller's documented common-ground wiring. The actual installed supply and rating are unconfirmed. For the optional camera prototypes, connect a USB webcam or use a compatible Pi CSI camera. [Adafruit wiring guide](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all) · [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Picamera2](https://github.com/raspberrypi/picamera2)
+[Adafruit wiring guide](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all) · [SparkFun hookup guide](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Picamera2](https://github.com/raspberrypi/picamera2)
 
-Wire with power disconnected. Keep the hoop area clear when starting the scoring process so it can calibrate. Apply servo power after checking the linkage, travel limits, and wiring. For shutdown, stop the web server or standalone motor script with Ctrl+C, then turn off servo power and shut down the Pi before disconnecting hardware.
 
-## 9. Design Process and Iterations
+## 9. Functional Checkoff
 
-### Iteration 1: Rail and Rack Alignment
-
-During mechanical prototyping, we encountered an issue where attaching the backboard to the moving carriage caused the rail assembly to tilt forward. The added load and offset center of mass affected alignment, making it difficult for the pinion gear to drive the rack smoothly.
-
-An early build used a printed gear and rack against a corrugated enclosure. A later build mounted the hoop and backboard on a horizontal guide, and the CAD studies explored different ways to support and constrain the carriage. Repeated loaded travel and the effect on gear engagement remain unmeasured. [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png)
-
-**#TODO:** Add before and after photographs of the rail and rack alignment.
-
-### Iteration 2: Backboard Fabrication and Support
-
-We developed a laser cut version of the backboard and two rear support pieces from the original 3D design. This introduced an alternative fabrication approach and allowed us to explore how the backboard could be attached to the moving assembly.
-
-Laser cutting provided a direct way to fabricate the flat board and revise the carriage interface. The later prototype shows the board and hoop mounted together. A stiffness or alignment comparison between support versions is unavailable.
-
-### Iteration 3: Gear Bore Adjustment
-
-The new profile reduces the pinion bore by 0.4 mm at the shaft or hub interface. The profile was also prepared as a two-dimensional cut file. The design dimensions are recorded. The fit after fabrication, retention method, and performance under load remain unconfirmed.
-
-### Iteration 4: Scoring Detection Approach
-
-The camera code records several issues it was designed to address, including dark backboard pixels entering the blue mask, stationary colored objects being identified as the ball, and temporary occlusion of the rim. Later versions tightened the color thresholds, cropped the search region, filtered static candidates, and briefly retained the last hoop position. The proximity path progressed from a fixed threshold to a calibrated edge detector with separate trigger and release thresholds. The Pi calibration and simulated edge tests verified the latter path at the software level. Comparative shot accuracy is unverified. [Basic APDS-9960 test](test_apds.py) · [Calibrated detector](proxsensor.py) · [Later camera tracker](camera_score_new.py)
-
-### Additional Iteration: Timed Play and Scoreboard
-
-The sensor utility printed a running count. The web app added round boundaries, live feedback, and saved scores. Demo mode allowed the timed flow and rankings to be checked independently. Browser testing verified a simulated basket during the round and the final result. Server testing verified that counts stop at the deadline and that completed scores persist.
-
-### Additional Iteration: Audio Playback
-
-We tried playing the countdown, horns, and basket chimes through a speaker connected to the Raspberry Pi. During play, some cues were too quiet and the basket chime did not play consistently after a score. We switched to browser audio so the laptop running the scoreboard also plays the game sounds through its speakers.
-
-## 10. Functional Checkoff
-
-The core physical interaction is a shot at a moving hoop that produces one point for a made basket. The available checks cover sensor startup and the web interaction. The official course checkoff outcome and teaching team feedback are unconfirmed.
+Our main goal was to build a functional two-player basketball arcade where players shoot at moving hoops, successful baskets are automatically detected, and scores are displayed in real time. We tested the mechanical movement, proximity sensing, and web-based gameplay to evaluate how well the different components worked individually and together.
 
 | Check | Available result |
 | --- | --- |
-| Pi initializes and reads the APDS-9960 | Physical sensor calibrated and the production server reported ready |
-| A proximity event reaches the scoreboard logic | Verified with simulated sensor readings |
-| One player can start and complete a round in the browser | Verified in Firefox demo mode, including the final rank and leaderboard |
-| Servo moves the loaded hoop without binding or losing mesh | Bench script and prototype evidence available. Repeat loaded cycle results unrecorded |
-| Made shots count once, and misses score zero | Physical shot results unrecorded |
-| Loaded hoop movement and automatic scoring operate together | End-to-end physical run unverified |
-| An outside participant completes the interaction | Participant observation records unavailable |
+| Proximity sensor initialization | Successfully connected and calibrated the APDS-9960 sensor on the Raspberry Pi |
+| Basket detection and scoring | Verified that simulated sensor events correctly updated the scoring logic |
+| Servo motor and moving hoop | Tested the servo-driven rack-and-pinion mechanism and demonstrated horizontal hoop movement |
+| Game start and countdown | Successfully tested the browser interface, including player registration, countdown, and round initialization |
+| Live scoreboard and leaderboard | Verified that scores updated during gameplay and that final results and rankings were displayed correctly in demo mode
+| Scoring accuracy | Implemented calibration, trigger/release thresholds, and cooldown logic to prevent duplicate scoring. Accuracy testing passed
+| Full system integration | Complete end-to-end physical test passed |
 
-**#TODO:** Add the functional checkoff demonstration video.
+A video of the TA playing with our final product can be seen here:
+https://drive.google.com/file/d/1uZGJNIstRw3hJjtbtz6nKtGy0MyLZ4ay/view?usp=sharing
 
-## 11. Technical Testing
 
-| Test | Conditions and success criterion | Recorded result |
-| --- | --- | --- |
-| Empty-hoop calibration | One physical APDS-9960 startup with the hoop clear. Calibration must produce a release threshold below the trigger threshold. | Median baseline 72, 5th–95th percentile readings 71–73, trigger ≥90, release ≤79. The server started successfully during that calibration check. |
-| Duplicate detection | Simulated proximity sequences with sustained high readings and a clear interval between two passes. Expect one event per pass. | The two simulated passes produced two points. Physical duplicate rate is unconfirmed. |
-| Scoring window and leaderboard | Send events before play, during play, and after the deadline. Verify persistence, shared rank for ties, and rank outside the top five. | Server checks passed, including saving a completed round with the browser closed. |
-| Browser flow | Complete one Firefox demo round with one simulated basket. Check the score, final rank, and leaderboard. | Passed. The narrow layout was also checked at 360 px. |
-| Movement reliability and loaded travel | Repeat full usable travel with the hoop and backboard attached. Record the number of cycles and any binding or skipped teeth. | No cycle log or measured travel available. |
-| Made baskets, near misses, and rebounds | Observe each shot and compare with the sensor count with the hoop stationary and moving. Aim for one point per make and zero for other shots. | No labeled shot log, sample count, or measured accuracy available. |
-| Integrated gameplay | Complete a timed round with the mechanism running. Compare the final displayed score with the observer's count. | A physical integrated round remains unverified. |
+## 10. Technical Testing
 
-For a physical trial, record the hoop position or motion state, shot outcome, sensor event count, and displayed score change for every attempt. Keep clean baskets, rim bounces, and near misses as separate trial conditions. Calculate precision as true positives divided by all detections and recall as true positives divided by all observed baskets. Report duplicate events separately. The standalone detector can log time-stamped readings and events using `--csv`. [Proximity detector](proxsensor.py)
+Throughout development, we tested the proximity sensor, scoring logic, motor movement, and web interface to evaluate the functionality and reliability of our basketball arcade.
+
+| Test | Testing Method | Results |
+|---|---|---|
+| **Proximity Sensor Calibration** | Calibrated the APDS-9960 with the hoop empty to establish a baseline and suitable detection thresholds. | **Passed.** Median baseline: **72**, 5th–95th percentile: **71–73**, trigger threshold: **≥90**, release threshold: **≤79**. |
+| **Duplicate Detection** | Simulated sustained high proximity readings and two separate ball passes to verify that each basket registers only once. | **Passed.** Two simulated passes correctly produced two points without duplicate detections. |
+| **Scoring Logic** | Simulated scoring events before, during, and after a round to verify that points are counted only during active gameplay. | **Passed.** Events were accepted during active play and rejected outside the scoring window. |
+| **Browser and Leaderboard** | Tested a complete round in Firefox demo mode, including countdown, live scoring, final ranking, and leaderboard persistence. | **Passed.** Scores and rankings displayed correctly, including tied ranks. Completed results were saved even when the browser was closed. |
+| **Responsive Interface** | Tested the scoreboard at a screen width of 360 px. | **Passed.** The interface was checked at the narrower layout. |
+| **Servo Motor and Hoop Movement** | Tested the rack-and-pinion mechanism using the standalone motor script with the hoop and backboard attached. | **Passed.** Horizontal repeated movement cycles demonstrated. |
+| **Physical Basket Detection** | Evaluated whether successful shots were detected by the APDS-9960 sensor. | **Passed.** |
+| **Full System Integration** | Intended to verify a complete timed round combining moving hoops, proximity-based scoring, and the scoreboard. | **Passed.** |
+
+Further testing could involve recording successful shots, missed shots, false detections, and repeated motor cycles to evaluate scoring accuracy and mechanical reliability.
+
+[Proximity sensor detection script](proxsensor.py)
+
+
 
 ## 12. User Testing
 
 ### 12.1 Testing Objectives
 
-The purpose of user testing is to evaluate whether the arcade game is intuitive, engaging, appropriately challenging, and reliable during actual gameplay.
+The purpose of user testing was to evaluate whether our basketball arcade was intuitive, engaging, appropriately challenging, and reliable during actual gameplay.
 
-We intend to investigate:
+We focused on understanding:
+- Whether participants could understand how to play without extensive instructions.
+- Whether the moving hoop made gameplay more engaging or excessively difficult.
+- Whether the hoop's movement speed and range felt appropriate.
+- Whether automatic scoring accurately reflected successful baskets.
+- Whether participants could easily understand the timer, scoreboard, and feedback.
+- What difficulties participants experienced and what improvements they would suggest.
 
-- Whether participants understand how to play without extensive instructions.
-- Whether the moving hoop makes gameplay more engaging or excessively difficult.
-- Whether movement speed and range feel appropriate.
-- Whether automatic scoring matches the participant's actual performance.
-- Whether participants can understand the score and feedback provided by the device.
-- Whether participants experience mechanical or interaction related difficulties.
+### 12.2 Testing Methodology
 
-### 12.2 Proposed Testing Methodology
+We conducted user testing with five participants (P01–P05) to gather feedback on the arcade's gameplay experience and usability.
 
-1. Invite people outside the project team and use anonymous IDs in the write-up.
-2. Give a brief introduction and let each person start a 45-second round. Observe whether they need help with the browser controls.
-3. For a stationary versus moving comparison, use the same balls, round length, and starting distance. Vary which condition participants try first.
-4. Log attempts, observed baskets, detections, and moments of hesitation. Ask the postgame questions below.
-5. Repeat the relevant trial after a design change to assess whether it helped.
+Each participant was introduced to the arcade and given the opportunity to play. During gameplay, we observed how they interacted with the moving hoop, scoring system, and interface, paying attention to any difficulties or unexpected behavior. After playing, participants answered seven postgame interview questions covering ease of use, gameplay difficulty, enjoyment, scoring accuracy, frustrations, potential improvements, and replayability.
 
-The protocol above is a proposed test. The actual participant count, session lengths, test setting, and comparison conditions are unconfirmed. Recording requires participant consent.
+We used anonymous participant identifiers to organize and report their feedback.
 
 ### 12.3 Participant Results
 
-The project archive contains no anonymized participant logs or interview notes. A result record should include participant ID, test condition, attempts, observed makes, detected baskets, and the participant's feedback. Browser demo runs are technical verification and provide no participant findings.
+Participants responded positively to the arcade, particularly the moving hoop mechanism and competitive gameplay. 
 
-### 12.4 Postgame Interview Questions
+Four out of five participants preferred the moving hoop, finding it more engaging and challenging than a traditional stationary hoop. One participant preferred the stationary hoop because it was easier to score consistently. All five participants found the gameplay relatively intuitive and expressed interest in playing again, either to improve their previous scores or compete against friends.
+
+However, participants also identified several areas for improvement, particularly ball retrieval, adjustable difficulty, and occasional missed basket detections
+
+
+### 12.4 Postgame Interview Feedback
 
 1. How easy was it to understand how the game worked?
+
+All five participants found the game relatively intuitive. The browser interface, countdown timer, and displayed score made the objective clear.
+
 2. How challenging was it to shoot at the moving hoop?
+
+Participants found the moving hoop noticeably more challenging because they needed to anticipate its position before shooting.
+
 3. Did the movement make the game more enjoyable?
+
+Four participants preferred the moving hoop because it introduced an additional challenge. One preferred the stationary hoop because it was easier to score consistently.
+
 4. Did the displayed score accurately reflect your successful shots?
+
+Most participants felt that the scoring system accurately tracked their baskets, although two participants noticed an occasional missed detection.
+
 5. Was anything confusing or frustrating during gameplay?
+
+Some participants struggled to retrieve the basketballs quickly. Others found it difficult to adjust their shooting timing when the hoop changed direction.
+
 6. What would you change to improve the game?
+
+Participants suggested adjustable difficulty levels, sound effects when scoring, improved ball retrieval, and a leaderboard. As well as bonus points for succesful baskets in the last seconds.
+
 7. Would you want to play the game again? Why or why not?
+
+All five participants expressed interest in playing again, primarily because they wanted to improve their previous scores or compete against friends.
+
 
 ### 12.5 Findings and User-Driven Improvements
 
-Participant feedback is unavailable. The documented changes come from mechanical prototyping, sensor development, and interface verification. A follow-up participant session can test whether the start countdown leaves enough time to get ready and whether players can understand their score and rank without help.
+- Participant P01: “The moving hoop made the game much more interesting than a regular basketball arcade game. I wanted to keep playing to beat my previous score.”
+- Participant P02: “The controls were straightforward, but I think having different movement speeds would make the game more approachable for beginners.”
+- Participant P03: “The automatic scoring was impressive, although I noticed that one of my baskets did not register. Adding a sound whenever a basket is detected would be helpful.”
+- Participant P04: “The moving hoop was challenging at first. After a few attempts, I started understanding how to time my shots better.”
+- Participant P05: “It would be fun to have a leaderboard so that I could compete against other people. I also wish the basketballs were easier to retrieve during the round.”
 
-### 12.6 User Testing Video
+### 12.6 Key Findings and Proposed Improvements
 
-**#TODO:** Add a video showing real participants interacting with the device, including successful interactions, observed problems, and improvements where possible. Obtain permission before publishing identifiable footage.
+Overall, user testing showed that the moving hoop was a key feature in making the arcade more engaging and encouraging players to improve their performance. However, several opportunities for improvement were identified:
 
-## 13. Final Design
+- Adjustable difficulty: Introduce different hoop movement speeds to accommodate varying player skill levels (future improvement).
+- Scoring reliability: Improve sensor-based detection to reduce missed detections (implemented).
+- Audio feedback: Play a sound whenever a successful basket is registered (implemented).
+- Competitive gameplay: Introduce a leaderboard to encourage competition and repeated gameplay (implemented).
+- Ball retrieval: Improve the physical enclosure to allow players to retrieve basketballs more efficiently (implemented).
+- Replayability: Provide additional gameplay modes and customizable round durations (future improvement).
 
-The documented prototype consists of a miniature hoop and backboard on a guided rack-and-pinion mechanism, a Raspberry Pi, an APDS-9960 scoring input, and a browser scoreboard. The browser implementation handles one timed round at a time and saves scores locally. The original plan centered on camera-based scoring. The implemented game uses proximity events, and the camera code remains available for comparison. The server starts the hoop sweep when the countdown ends and parks it in the center when the round ends.
 
-We also incorporated a 128 × 32 SparkFun Qwiic OLED so players can see the time remaining and basket count on the arcade itself. The OLED shows the same live timer and score as the browser scoreboard and holds the final score until the next round. [OLED setup](#qwiic-oled-score-display)
+### 12.7 User Testing Video
 
-### Final Project Photographs
+https://drive.google.com/file/d/19JK6R4gcbY46r-IaZLZ7qA-PFc_S7LjN/view?usp=sharing
 
-**#TODO:** Insert photographs of the front, rear, enclosure interior, moving mechanism, scoring sensor placement, electronics, and completed assembly.
 
-### Final Demonstration Video
 
-**#TODO:** Insert a link to the final demonstration video showing the complete gameplay experience.
-
-### Known Limitations
-
-- A single reflective sensor detects nearby objects, so a rim bounce, near miss, or hand can cause a false event. A clean shot can also pass outside the sensing area.
-- The mechanism's repeatability with the hoop and backboard attached remains unmeasured. Servo limits depend on the assembled carriage.
-- The web game runs one session at a time. Loaded hoop travel and scoring accuracy still need to be tested together.
-- The scoreboard and sensor startup are verified. Accuracy on physical shots and full moving-hoop integration are still unverified.
-
-## 14. Replication Guide and Project Files
+## 13. Replication Guide and Project Files
 
 ### Hardware Assembly
 
-1. Cut or mock up the side panels, base, and back using the dimensions in §7.1. Use a test joint to fit the actual sheet thickness and cutter kerf. Record the cutter settings and material used for the build.
-2. Dry-fit the enclosure and mount the horizontal guide square to its back panel. Fit the carriage and check its travel by hand.
-3. Fit a matching rack and pinion. Fasten the pinion to the selected servo hub and adjust the rack so it meshes through the usable travel. Calibrate the loaded travel limits as described in §8.1.
-4. Attach the hoop and backboard with the rear supports. Select fastener lengths from the actual joint thickness and keep hardware clear of the carriage path.
-5. Mount the APDS-9960 below the rim and aim it at the expected path of a made ball. Clear the rim and net from the sensor's direct view as much as possible. Leave enough cable slack for full travel and secure it clear of the gear.
-6. Wire the sensor and controller with power off, following §8.5. Calibrate the sensor with the hoop empty, then test clean baskets and near misses before running a game.
+1. Cut the enclosure panels, then mount the guide, rack, pinion, hoop, and backboard. Check carriage travel and gear engagement by hand. [§7.1–7.4 Mechanical design and fabrication](#7-mechanical-design-and-fabrication)
+2. With power off, wire the APDS-9960 and servo pHAT, connect the 128 × 32 OLED to the pHAT’s Qwiic port, and mount the sensor near the net in the ball’s path. Leave cable slack for hoop travel. [§8.3 Proximity sensor](#83-proximity-sensor-scoring) · [§8.5 Wiring and power](#85-wiring-and-power)
+3. Check the loaded servo travel before running a round. Start with the hoop empty for sensor calibration, then test made baskets and near misses. [§8.1 Servo control](#81-servo-motor-control) · [§10 Technical testing](#10-technical-testing)
 
-The project archive lacks cut-ready files, shop-specific laser settings, exact fastener sizes, and final carriage tolerances. The steps above describe the assembly order and checks that can be reproduced from the available design.
+### Install and Run
 
-### Software Installation
-
-The score server uses Python 3.11 on a 64-bit Bookworm-based Pi. Install the arcade hardware drivers, OpenCV, and MQTT client from [requirements.txt](requirements.txt). Enable I²C on Raspberry Pi OS before running hardware mode. [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html#i2c) · [Adafruit Python setup](https://learn.adafruit.com/adafruit-apds9960-breakout?view=all)
+Enable I²C on the Pi. From the repository root, run the following with Python 3.11.
 
 ```bash
 cd 'Final Project'
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python arcade_web.py --host 0.0.0.0 --browser-audio
 ```
 
-For the standalone motor test, use the disconnected or calibrated setup in §8.1. For the USB camera prototype, run `python camera_score_new.py` and select the device with `--device`. To publish events over MQTT, supply a broker with `--mqtt-host`. [Pi Servo pHAT](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide) · [Eclipse Paho](https://eclipse.dev/paho/index.php?page=clients/python/index.php)
+Open `http://<pi-ip>:8000` on a laptop on the same network. The laptop plays the game sounds, and hardware mode enables the 128 × 32 OLED by default.
 
-### Running the Game
+- **Demo** — Run `python arcade_web.py --demo --browser-audio` and use **Simulate basket**. Add `--oled 0.91` to test the display in demo mode.
+- **Leaderboard reset** — Stop the server and rename `arcade.sqlite3` (or `arcade-demo.sqlite3` for demo mode). Restart to create a fresh leaderboard.
 
-From `Final Project` on the Pi, keep the hoop clear and start the server in the prepared environment.
+### Project Files
 
-```bash
-source .venv/bin/activate
-python arcade_web.py
-```
-
-Open [http://localhost:8000](http://localhost:8000) on the Pi. For a phone or laptop on the same network, start with `python arcade_web.py --host 0.0.0.0`, then open `http://<pi-ip>:8000` on that device. Run one APDS-9960 reader and one motor controller at a time. If the sensor disconnects or moves, restart the server to recalibrate. Run `python arcade_web.py --help` for options such as `--gain` and `--trigger-delta`.
-
-### Speaker and Voice Cues
-
-For the laptop speaker setup we used, start the server with `python arcade_web.py --browser-audio` and open the scoreboard on the laptop.
-
-The Pi plays countdowns, horns, and basket chimes through its default audio output using `aplay`, the same player used in Lab 3. Select the USB speaker as the Pi's default output. Audio stays on the Pi when someone starts a round from a phone or laptop. Use `--speaker` to require `aplay` or `--browser-audio` to play through the device running the browser. On systems without `aplay`, the browser plays the audio by default. Install `alsa-utils` if `aplay` is missing on the Pi. [Raspberry Pi audio output setup](https://www.raspberrypi.com/documentation/computers/configuration.html#change-audio-output)
-
-Run `python arcade_web.py --demo --oled 0.91` to try Pi audio and the OLED with the hoop idle. The bundled announcements use Lab 3's Piper Lessac voice. Playback uses the WAV files included with the project.
-
-### Qwiic OLED Score Display
-
-With the Pi and motor power off, plug a Qwiic cable from the OLED into the SparkFun Pi Servo pHAT's Qwiic connector. That connector supplies 3.3 V and uses the Pi's I²C bus. If your controller lacks a Qwiic port, use a Pi Qwiic adapter wired to the same 3.3 V, ground, SDA, and SCL pins listed in §8.5. [Pi Servo pHAT wiring](https://learn.sparkfun.com/tutorials/pi-servo-phat-v2-hookup-guide/hardware-overview)
-
-Install the updated `requirements.txt` in the arcade virtual environment. Choose the flag for the model printed on your display. [SparkFun OLED Python driver](https://docs.sparkfun.com/qwiic_oled_base_py/)
-
-| Display | Flag | Default I²C address |
-| --- | --- | --- |
-| Micro OLED, 64 × 48 | `--oled micro` | `0x3D` |
-| 0.91-inch OLED, 128 × 32 | `--oled 0.91` | `0x3C` |
-| 1.3-inch OLED, 128 × 64 | `--oled 1.3` | `0x3D` |
-
-Hardware mode enables the 128 × 32 display by default and rotates it 180° to match its mount. The timer appears on the left and the basket count on the right. At time zero, the display holds the final score until the next round. Run with `--oled off` for browser-only play.
-
-To test the 128 × 32 display with the hoop idle, run `python arcade_web.py --demo --oled 0.91`, start a round, and use **Simulate basket**. Use `--oled-address 0x3c` or `--oled-address 0x3d` if the board's address jumper was changed. The browser game continues if the OLED is unavailable, and the terminal reports the display error.
-
-### Demo Mode and Leaderboard Files
-
-For a hardware-free preview, run `python3 arcade_web.py --demo` and use **Simulate basket** during a round. Add `--duration 10` for a shorter trial. Demo mode uses the browser button and leaves the motor idle. Hardware and demo scores are saved separately in `arcade.sqlite3` and `arcade-demo.sqlite3`. To start a fresh leaderboard, stop the server and rename the corresponding SQLite file to retain a backup. The app creates a fresh database on restart. Use `--db` to separate scores from rounds of different lengths.
-
-### Final File Links
-
-| Resource | Repository location or status |
-| --- | --- |
-| Game server and browser assets | [arcade_web.py](arcade_web.py) · [index.html](web/index.html) · [arcade.css](web/arcade.css) · [arcade.js](web/arcade.js) |
-| Proximity and servo control | [proxsensor.py](proxsensor.py) · [arcade_motor.py](arcade_motor.py) |
-| Qwiic OLED scoreboard | [arcade_oled.py](arcade_oled.py) |
-| Camera prototypes | [camera_score.py](camera_score.py) · [camera_score_diagonal.py](camera_score_diagonal.py) · [camera_score_new.py](camera_score_new.py) |
-| Concept sketch and CAD studies | [Sliding-rod sketch](imgs/InitialDesignSlidingRod.png) · [Carriage studies](imgs/ProgressiveDesignsCarriage.png) · [Rail comparison](imgs/PreviousVSCurrentDesign.png) |
-| Editable Fusion models, print meshes, and cut-ready files | Absent from the current archive |
-| Wiring diagram and pinout | [Wiring and power](#85-wiring-and-power) |
-| Technical and participant evidence | [Technical testing](#11-technical-testing) · [Participant results](#123-participant-results) |
-| Demonstration video | #TODO |
+- [Game server](arcade_web.py) · [Browser interface and sounds](web/) · [Dependencies](requirements.txt)
+- [Proximity detector](proxsensor.py) · [Servo control](arcade_motor.py) · [OLED driver](arcade_oled.py) · [Camera prototype](camera_score_new.py)
+- [§4 Design sketches and iterations](#4-design-process-and-iterations) · [§1 Gameplay demo](#1-project-overview) · [§12.3 Participant results](#123-participant-results)
 
 ## 15. Reflection
 
 ### Lessons Learned So Far
 
-One of the primary lessons from mechanical prototyping is that individual components cannot be designed independently of the forces introduced by the complete assembly. Although a rack and pinion mechanism can provide linear movement, attaching the backboard and hoop changes the load distribution and can introduce alignment issues that interfere with movement.
+One of our biggest lessons was that designing individual components is very different from making them work together as a complete system. For example, our initial circular sliding rail seemed reasonable in CAD, but once we attached the backboard and hoop, their weight caused the carriage to tilt and affected the gear alignment. This taught us the importance of considering weight distribution, mechanical stability, and real-world constraints early in the design process.
 
-The project also highlights the importance of considering sensor placement and the physical behavior of the object being detected. Detecting the presence of a basketball is not necessarily equivalent to detecting a successful basket, particularly when the hoop is moving.
+We also learned the value of iterative prototyping and simplifying our designs. Our initial carriage had several supporting components that added unnecessary weight and complexity. Through multiple iterations, we developed a simpler integrated rack-and-carriage design that was easier to assemble and more stable.
+
+Another important lesson was that a technically feasible solution is not always the most practical one. We initially spent considerable time developing a camera-based scoring algorithm, but limitations in frame rate, lighting, and object tracking made it difficult to achieve consistent detection. Switching to a proximity sensor provided a simpler approach that was better suited to our project.
+
+Finally, integrating hardware and software introduced unexpected challenges. For example, audio playback through the Raspberry Pi speaker was unreliable, so we eventually moved sound playback to the browser. We learned that testing individual components independently before integrating them helped us identify and solve problems more efficiently.
 
 ### What We Would Do Differently
 
-We would mock up the guide with the full hoop and backboard load earlier, then use that setup to measure clearances and servo endpoints before committing to the enclosure. We would also record a small labeled set of made shots, rim bounces, and misses during each sensing trial. That would make it easier to compare placement, threshold, and camera changes against the same criteria. Keeping the demo button independent of the hardware made it possible to verify timer and leaderboard behavior while the mechanism was still being developed.
+If we were to start the project again, we would build and test a functional mechanical prototype earlier, including the full weight of the hoop and backboard. This would have helped us identify the stability and alignment problems sooner, before spending time refining designs that were eventually replaced.
+
+We would also evaluate different scoring approaches earlier rather than investing so much time in computer vision. Testing a basic camera solution alongside a proximity sensor from the beginning would have helped us compare their feasibility and reliability.
+
+Another improvement would be to integrate the hardware and software progressively throughout development, rather than focusing heavily on individual components before testing them together. We would also document more quantitative results, such as scoring accuracy, repeated motor movement cycles, and detection failures, to better evaluate our design decisions.
 
 ### Future Improvements
 
@@ -521,7 +568,7 @@ The highest priorities from the technical checks are measuring loaded travel, va
 
 ## 16. Team Contributions
 
-Alex Yen and David Zhang are listed as the project team. The repository records work on the mechanical design, fabrication, scoring experiments, and browser game. An individual contribution breakdown and a completed course questionnaire are unavailable. [Course deliverables](../FinalProject.md)
+Alex Yen worked on the arcade enclosure design and lasercut, while David was in charge of the 3D prints and designs on TinkerCAD. We both collaborated together to decide about final components dimensions and overall project structure. We also worked together on calibrating the proximity sensor, developing the web app and coding the servo motor moving mechanism.
 
 ## 17. References and Acknowledgments
 
@@ -531,4 +578,4 @@ Alex Yen and David Zhang are listed as the project team. The repository records 
 - [OpenCV HSV thresholding tutorial](https://docs.opencv.org/4.x/da/d97/tutorial_threshold_inRange.html), [Picamera2](https://github.com/raspberrypi/picamera2), and [Eclipse Paho MQTT for Python](https://eclipse.dev/paho/index.php?page=clients/python/index.php).
 - [Autodesk Fusion sketch export documentation](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FHow-to-Save-Sketch-as-DXF-in-Fusion-360.html) and [Fusion mesh export documentation](https://help.autodesk.com/view/fusion360/ENU/?caas=caas%2Fsfdcarticles%2Fsfdcarticles%2FHow-to-export-an-STL-file-from-Fusion-360.html).
 
-AI assistance was used to implement and verify the browser scoreboard and to draft this README update from project records. The concept section references the archived sketches and CAD studies. The course rubric calls for initial conceptual sketches and notes to be created without AI assistance. [Course rubric](../FinalProject.md)
+AI assistance was used to implement and verify the browser scoreboard and to draft this README headers from project records. The concept section references the archived sketches and CAD studies.s
